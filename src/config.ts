@@ -41,8 +41,13 @@ export interface GmailConfig {
   /** MCP transport: "stdio" (default, local) or "http" (remote, for hosting). */
   transport: "stdio" | "http";
   httpPort: number;
-  /** Shared secret required as a Bearer token when transport is "http". */
+  /** Shared secret checked as a Bearer token when transport is "http".
+   * When unset, the bearer token is skipped (Cloudflare Access OAuth is the
+   * auth layer) and the server binds localhost only. */
   httpToken?: string;
+  /** Bind address for the HTTP transport. Defaults to 127.0.0.1 when no
+   * httpToken is set, 0.0.0.0 otherwise. */
+  httpBind?: string;
 }
 
 function parseTransport(): "stdio" | "http" {
@@ -76,6 +81,7 @@ export function getConfig(): GmailConfig {
     pop3MarksFile: path.resolve(process.cwd(), process.env.POP3_MARKS_FILE?.trim() || "./data/pop3-marks.json"),
     transport: parseTransport(),
     httpPort: parsePort("MCP_HTTP_PORT", 3101),
-    httpToken: process.env.MCP_HTTP_TOKEN?.trim() || undefined
+    httpToken: process.env.MCP_HTTP_TOKEN?.trim() || undefined,
+    httpBind: process.env.MCP_HTTP_BIND?.trim() || undefined
   };
 }
